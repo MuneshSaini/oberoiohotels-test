@@ -20,6 +20,7 @@ Then open `http://localhost:8000/`. The demo uses the Tailwind CDN and Google Fo
 - Fake join/login at `account.html?mode=join` and `account.html?mode=login`.
 - Reservation steps at `res/search.html`, `res/rooms.html`, `res/guest.html`, and `res/confirmation.html`.
 - The “View demo data” menu/footer action displays the profile, current booking, newsletter signups, and recent tracking events saved in this browser.
+- A cookie-consent banner lets visitors accept or reject optional personalization tracking; the choice can be changed later from the footer's **Cookie settings**.
 
 The reservation flow is under `/res/` on the same local origin so the demo identity and event log remain available to both the homepage and booking steps. To deploy it as a true `res` subdomain, add a shared identity service/session; browser local storage is isolated between subdomains.
 
@@ -43,6 +44,6 @@ This is a static site: Render serves the HTML, CSS and JavaScript files directly
 
 This workspace is currently nested inside a Git repository rooted at `C:\Users\Lenovo`. Make sure the repository connected to Render contains only this project; do not run `git add .` from the parent folder, or unrelated files from your home directory could be included. The Render site is public even if its source repository is private.
 
-## Local demo storage
+## Consent and local demo storage
 
-The demo stores a profile, sample booking, newsletter signups and event log in `localStorage` under the `ohrDemo.*.v1` keys. Join with a test email; the demo only stores a generated ID and email for the profile. Do not enter real passwords, payment information, or sensitive personal data.
+The consent choice is saved in a first-party cookie; engagement events and behavior-based preferences are recorded in `localStorage` only after the visitor accepts. Rejecting clears the engagement data and disables future tracking, while the login and booking demo still work. This is a front-end demonstration, not legal-compliance tooling. The site stores a profile, sample booking, newsletter signups and event log in this browser; it does not send those records to a database. Join with a test email and do not enter real passwords, payment information, or sensitive personal data. External font, style and image providers still receive normal network request information.

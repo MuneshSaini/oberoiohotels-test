@@ -8,6 +8,7 @@
   const subscribersKey = "ohrDemo.newsletter.v1";
   const visitorKey = "ohrDemo.visitor.v1";
   const preferencesKey = "ohrDemo.preferences.v1";
+  const consentCookieName = "ohrDemo_consent";
   const isReservation = window.location.pathname.indexOf("/res/") !== -1;
   const root = isReservation ? "../" : "";
   const page = document.body.dataset.page;
@@ -34,6 +35,29 @@
     return read(preferencesKey, {});
   }
 
+  function hasPersonalizationConsent() {
+    return consentStatus() === "accepted";
+  }
+
+  function consentStatus() {
+    const prefix = consentCookieName + "=";
+    const cookie = document.cookie.split(";").map(function (item) { return item.trim(); })
+      .find(function (item) { return item.indexOf(prefix) === 0; });
+    return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : null;
+  }
+
+  function clearPersonalizationData() {
+    [eventsKey, visitorKey, preferencesKey].forEach(function (key) {
+      localStorage.removeItem(key);
+    });
+    const currentProfile = profile();
+    if (currentProfile && (currentProfile.anonymousId || currentProfile.lastViewedType)) {
+      currentProfile.anonymousId = null;
+      currentProfile.lastViewedType = null;
+      write(profileKey, currentProfile);
+    }
+  }
+
   function visitorId() {
     let id = localStorage.getItem(visitorKey);
     if (!id) {
@@ -58,6 +82,7 @@
   }
 
   function track(name, properties) {
+    if (!hasPersonalizationConsent()) return;
     const events = read(eventsKey, []);
     const currentProfile = profile();
     events.push({
@@ -82,7 +107,9 @@
 
   function getPersonalizedHero() {
     const currentProfile = profile();
-    const recentType = (currentProfile && currentProfile.lastViewedType) || preferences().lastViewedType;
+    const recentType = hasPersonalizationConsent()
+      ? (currentProfile && currentProfile.lastViewedType) || preferences().lastViewedType
+      : null;
     const preferredHotel = recentType && data.hotels.find(function (item) { return item.type === recentType; });
     const heroHotel = preferredHotel || hotelBySlug("udaivilas");
     let eyebrow = "A world of stays, thoughtfully considered";
@@ -121,7 +148,7 @@
     document.getElementById("site-footer").innerHTML =
       '<footer class="site-footer"><div class="footer-top">' +
         '<a class="footer-brand" href="' + url("index.html") + '">Oberoi</a>' +
-        '<nav class="footer-links" aria-label="Footer"><a href="' + url("index.html") + '">Home</a><a href="' + url("offers.html") + '">Offers</a><a href="' + url("account.html?mode=join") + '">Oberoi One</a><a href="' + url("res/search.html") + '">Book a stay</a><button type="button" data-action="show-data">View demo data</button></nav>' +
+        '<nav class="footer-links" aria-label="Footer"><a href="' + url("index.html") + '">Home</a><a href="' + url("offers.html") + '">Offers</a><a href="' + url("account.html?mode=join") + '">Oberoi One</a><a href="' + url("res/search.html") + '">Book a stay</a><button type="button" data-action="show-data">View demo data</button><button type="button" data-action="show-cookie-settings">Cookie settings</button></nav>' +
         '<span class="demo-tag">Training demo · no real bookings</span>' +
       '</div><div class="footer-bottom"><span>For personalization practice only. No real reservations or payments are processed.</span><span>© Demo experience</span></div></footer>' +
       '<dialog id="debug-dialog" class="debug-dialog"><div class="debug-head"><h2>Personalization data</h2><button type="button" aria-label="Close" data-action="close-data">×</button></div><p>Demo profile, current booking and recent tracking events stored in this browser.</p><pre id="debug-content"></pre><div class="debug-actions"><button type="button" class="btn btn-outline-dark" data-action="clear-events">Clear tracking events</button><button type="button" class="btn btn-outline-dark" data-action="reset-demo">Reset all demo data</button><button type="button" class="btn btn-dark" data-action="close-data">Close</button></div></dialog>';
@@ -187,7 +214,9 @@
       '<section class="membership"><div class="membership-art" style="background-image:url(\'' + esc(hotelBySlug("udaivilas").image) + '\')"></div><div class="membership-copy"><span class="eyebrow">Oberoi One</span><h2>A more personal way to stay</h2><p>Join our demo guest recognition programme to explore member-only experiences and see how a known guest can shape the welcome they receive.</p><a class="btn" href="' + url(profile() ? "account.html?mode=login" : "account.html?mode=join") + '">' + (profile() ? "View your demo profile" : "Join Oberoi One") + '</a></div></section>' +
       '<section class="section"><div class="newsletter"><div><span class="eyebrow">Stay in the know</span><h2>Notes from the journey</h2><p>Sign up for occasional inspiration and updates from our destinations.</p></div><form class="newsletter-form" id="newsletter-form"><label class="sr-only" for="newsletter-email">Email address</label><input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="Your email address" required><button class="btn" type="submit">Subscribe</button></form></div></section>';
 
-    const lastViewedType = (profile() && profile().lastViewedType) || preferences().lastViewedType;
+    const lastViewedType = hasPersonalizationConsent()
+      ? (profile() && profile().lastViewedType) || preferences().lastViewedType
+      : null;
     track("home_view", { personalizedFor: profile() ? (profile().member ? "member" : (lastViewedType || "returning_guest")) : (lastViewedType ? "returning_visitor" : "anonymous") });
     track("hero_impression", { propertyType: hero.hotel.type, member: Boolean(profile() && profile().member) });
   }
@@ -196,13 +225,15 @@
     const slug = new URLSearchParams(window.location.search).get("slug") || "mumbai";
     const hotel = hotelBySlug(slug);
     const currentProfile = profile();
-    const currentPreferences = preferences();
-    currentPreferences.lastViewedType = hotel.type;
-    currentPreferences.lastViewedHotel = hotel.slug;
-    write(preferencesKey, currentPreferences);
-    if (currentProfile) {
-      currentProfile.lastViewedType = hotel.type;
-      write(profileKey, currentProfile);
+    if (hasPersonalizationConsent()) {
+      const currentPreferences = preferences();
+      currentPreferences.lastViewedType = hotel.type;
+      currentPreferences.lastViewedHotel = hotel.slug;
+      write(preferencesKey, currentPreferences);
+      if (currentProfile) {
+        currentProfile.lastViewedType = hotel.type;
+        write(profileKey, currentProfile);
+      }
     }
     track("hotel_view", { hotel: hotel.slug, propertyType: hotel.type });
     content.innerHTML =
@@ -350,7 +381,15 @@
     if (form.dataset.mode === "join") {
       const firstName = String(formData.get("firstName") || "").trim();
       const id = "demo-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      write(profileKey, { id: id, anonymousId: visitorId(), email: email, firstName: firstName, member: true, lastViewedType: preferences().lastViewedType || null, createdAt: new Date().toISOString() });
+      write(profileKey, {
+        id: id,
+        anonymousId: hasPersonalizationConsent() ? visitorId() : null,
+        email: email,
+        firstName: firstName,
+        member: true,
+        lastViewedType: hasPersonalizationConsent() ? preferences().lastViewedType || null : null,
+        createdAt: new Date().toISOString()
+      });
       track("identity_join", { method: "demo_form" });
       track("identity_login", { method: "demo_join" });
       toast("Demo profile created. Member experience is now active.");
@@ -399,6 +438,7 @@
     const pre = document.getElementById("debug-content");
     if (!pre) return;
     const sample = {
+      personalizationConsent: consentStatus() || "not decided",
       profile: profile(),
       visitorId: localStorage.getItem(visitorKey),
       preferences: preferences(),
@@ -433,6 +473,10 @@
       track("hero_click", { action: actionElement.dataset.heroAction || "unknown" });
     } else if (action === "offer-click") {
       track("offer_click", { offer: actionElement.dataset.offerTitle || "unknown", member: Boolean(profile() && profile().member) });
+    } else if (action === "consent-choice") {
+      saveConsentChoice(actionElement.dataset.choice);
+    } else if (action === "show-cookie-settings") {
+      renderCookieConsent(true);
     } else if (action === "select-hotel") {
       event.preventDefault();
       const selectedHotel = hotelBySlug(actionElement.dataset.hotel);
@@ -484,6 +528,7 @@
       [profileKey, bookingKey, eventsKey, subscribersKey, visitorKey, preferencesKey].forEach(function (key) {
         localStorage.removeItem(key);
       });
+      setConsentCookie("");
       window.location.reload();
     }
   }
@@ -506,6 +551,56 @@
     }
   }
 
+  function renderCookieConsent(force) {
+    const status = consentStatus();
+    const existing = document.getElementById("cookie-consent");
+    if (existing) existing.remove();
+    if (!force && (status === "accepted" || status === "rejected")) return;
+
+    const banner = document.createElement("aside");
+    banner.id = "cookie-consent";
+    banner.className = "cookie-consent";
+    banner.setAttribute("role", "region");
+    banner.setAttribute("aria-labelledby", "cookie-consent-title");
+    banner.innerHTML =
+      '<div class="cookie-consent-copy"><span class="eyebrow">Privacy preferences</span><h2 id="cookie-consent-title">Personalize your stay?</h2>' +
+      '<p>Accept optional personalization cookies to save hotel views and offer clicks in this browser and tailor future visits. Choose reject to keep engagement tracking off. This demo does not send engagement data to a server; fonts, styles, and photos are loaded from external providers.</p></div>' +
+      '<div class="cookie-consent-actions"><button class="btn" type="button" data-action="consent-choice" data-choice="accepted">Accept cookies</button><button class="btn cookie-reject" type="button" data-action="consent-choice" data-choice="rejected">Reject optional cookies</button></div>';
+    document.body.appendChild(banner);
+  }
+
+  function saveConsentChoice(choice) {
+    if (choice !== "accepted" && choice !== "rejected") return;
+    setConsentCookie(choice);
+    document.getElementById("cookie-consent").remove();
+
+    if (choice === "accepted") {
+      const currentProfile = profile();
+      if (currentProfile && !currentProfile.anonymousId) {
+        currentProfile.anonymousId = visitorId();
+        write(profileKey, currentProfile);
+      }
+      track("consent_accepted", { purpose: "personalization" });
+      track("page_view", { pageType: page });
+      toast("Personalization cookies accepted.");
+      return;
+    }
+
+    function setConsentCookie(value) {
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      if (value) {
+        document.cookie = consentCookieName + "=" + encodeURIComponent(value) + "; Max-Age=15552000; Path=/; SameSite=Lax" + secure;
+        return;
+      }
+      document.cookie = consentCookieName + "=; Max-Age=0; Path=/; SameSite=Lax" + secure;
+    }
+
+    clearPersonalizationData();
+    toast("Optional personalization tracking is off.");
+  }
+
+  if (!hasPersonalizationConsent()) clearPersonalizationData();
+
   renderHeader();
   renderFooter();
   if (page === "home") renderHome();
@@ -520,4 +615,5 @@
 
   document.addEventListener("click", handleClick);
   document.addEventListener("submit", handleSubmit);
+  renderCookieConsent(false);
 })();
