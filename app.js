@@ -157,7 +157,7 @@
   function hotelCard(hotel) {
     return '<article class="hotel-card">' +
       '<a class="hotel-card-image" href="' + url("hotel.html?slug=" + encodeURIComponent(hotel.slug)) + '"><img src="' + esc(hotel.image) + '" alt="' + esc(hotel.name + " in " + hotel.destination) + '" loading="lazy"></a>' +
-      '<div class="hotel-card-copy"><span class="type-chip">' + esc(hotel.type) + ' · ' + esc(hotel.destination) + '</span><h3><a href="' + url("hotel.html?slug=" + encodeURIComponent(hotel.slug)) + '">' + esc(hotel.name) + '</a></h3><p>' + esc(hotel.short) + '</p><div class="card-bottom"><a class="text-link" href="' + url("hotel.html?slug=" + encodeURIComponent(hotel.slug)) + '">Explore hotel</a><a class="text-link" href="' + url("hotel.html?slug=" + encodeURIComponent(hotel.slug)) + '">View rooms</a></div></div>' +
+      '<div class="hotel-card-copy"><h3><a href="' + url("hotel.html?slug=" + encodeURIComponent(hotel.slug)) + '">' + esc(hotel.name) + '</a></h3><span class="type-chip">' + esc(hotel.type) + ' · ' + esc(hotel.destination) + '</span><p>' + esc(hotel.short) + '</p><div class="card-bottom"><a class="text-link" href="' + url("hotel.html?slug=" + encodeURIComponent(hotel.slug)) + '">Explore hotel</a><a class="text-link" href="' + url("hotel.html?slug=" + encodeURIComponent(hotel.slug)) + '">View rooms</a></div></div>' +
     '</article>';
   }
 
@@ -564,7 +564,7 @@
     banner.setAttribute("aria-labelledby", "cookie-consent-title");
     banner.innerHTML =
       '<div class="cookie-consent-copy"><span class="eyebrow">Privacy preferences</span><h2 id="cookie-consent-title">Personalize your stay?</h2>' +
-      '<p>Accept optional personalization cookies to save hotel views and offer clicks in this browser and tailor future visits. Choose reject to keep engagement tracking off. This demo does not send engagement data to a server; fonts, styles, and photos are loaded from external providers.</p></div>' +
+      '<p>Accept to personalize future visits with hotel views and offer clicks. Reject to keep tracking off. Engagement data stays in this browser; external fonts, styles, and photos still load from their providers.</p></div>' +
       '<div class="cookie-consent-actions"><button class="btn" type="button" data-action="consent-choice" data-choice="accepted">Accept cookies</button><button class="btn cookie-reject" type="button" data-action="consent-choice" data-choice="rejected">Reject optional cookies</button></div>';
     document.body.appendChild(banner);
   }
