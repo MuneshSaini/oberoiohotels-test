@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: oberoi-personalization-demo
+    runtime: static
+    buildCommand: "echo 'No build step required'"
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
