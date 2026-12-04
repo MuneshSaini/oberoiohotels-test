@@ -352,13 +352,13 @@
     }
     content.innerHTML =
       '<section class="page-intro text-center"><span class="eyebrow">Oberoi reservations · Training flow</span><h1 class="page-heading">Your stay is confirmed</h1><p>This confirmation is a local demo only. It has not been sent to a hotel.</p></section>' +
-      '<section class="reservation-box"><div class="progress-steps"><span class="progress-step">Search</span><span class="progress-step">Room &amp; rate</span><span class="progress-step">Guest details</span><span class="progress-step active">Confirmation</span></div><div class="confirmation-mark">✓</div><span class="eyebrow">Demo reference ' + esc(state.confirmation) + '</span><h1>We look forward to welcoming you, ' + esc(state.guestName) + '.</h1><p>A simulated reservation summary is ready. No email has been sent and no payment was taken.</p><div class="summary-list">' +
-        '<div class="summary-row"><span>Hotel</span><strong>' + esc(hotel.name) + '</strong></div>' +
-        '<div class="summary-row"><span>Room</span><strong>' + esc(state.room ? state.room.name : "") + '</strong></div>' +
-        '<div class="summary-row"><span>Dates</span><strong>' + esc(state.checkIn || "") + ' — ' + esc(state.checkOut || "") + '</strong></div>' +
-        '<div class="summary-row"><span>Guests</span><strong>' + esc(state.guests || "2") + '</strong></div>' +
-        '<div class="summary-row"><span>Guest email</span><strong>' + esc(state.guestEmail) + '</strong></div>' +
-        '<div class="summary-row"><span>Sample total</span><strong>₹' + Number(state.room ? state.room.total : 0).toLocaleString("en-IN") + '</strong></div>' +
+      '<section class="reservation-box"><div class="progress-steps"><span class="progress-step">Search</span><span class="progress-step">Room &amp; rate</span><span class="progress-step">Guest details</span><span class="progress-step active">Confirmation</span></div><div class="confirmation-mark">✓</div><span class="eyebrow">Demo reference <span id="confirmation-reference">' + esc(state.confirmation) + '</span></span><h1>We look forward to welcoming you, <span id="confirmation-guest-name">' + esc(state.guestName) + '</span>.</h1><p>A simulated reservation summary is ready. No email has been sent and no payment was taken.</p><div class="summary-list">' +
+        '<div class="summary-row"><span>Hotel</span><strong id="confirmation-hotel">' + esc(hotel.name) + '</strong></div>' +
+        '<div class="summary-row"><span>Room</span><strong id="confirmation-room">' + esc(state.room ? state.room.name : "") + '</strong></div>' +
+        '<div class="summary-row"><span>Dates</span><strong id="confirmation-dates">' + esc(state.checkIn || "") + ' — ' + esc(state.checkOut || "") + '</strong></div>' +
+        '<div class="summary-row"><span>Guests</span><strong id="confirmation-guests">' + esc(state.guests || "2") + '</strong></div>' +
+        '<div class="summary-row"><span>Guest email</span><strong id="confirmation-email">' + esc(state.guestEmail) + '</strong></div>' +
+        '<div class="summary-row"><span>Sample total</span><strong id="confirmation-total">₹' + Number(state.room ? state.room.total : 0).toLocaleString("en-IN") + '</strong></div>' +
       '</div><div class="hero-actions"><a class="btn" href="' + url("index.html") + '">Return to home</a><a class="btn btn-dark" href="' + url("res/search.html") + '">Start another search</a></div></section>';
   }
 
