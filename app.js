@@ -23,6 +23,18 @@
     localStorage.setItem(key, JSON.stringify(value));
   }
 
+  async function apiRequest(endpoint, payload) {
+    const options = payload ? {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    } : {};
+    const response = await fetch(root + "api/" + endpoint, options);
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "The server could not process this request.");
+    return result;
+  }
+
   function profile() {
     return read(profileKey, null);
   }
@@ -212,7 +224,7 @@
       '<section class="section" id="destinations"><div class="section-heading"><div><span class="eyebrow">Places to discover</span><h2>Find a stay that speaks to you</h2></div><p>From the energy of the city to the quiet of the wild, explore stays shaped by their setting.</p></div><div class="hotel-grid">' + data.hotels.map(hotelCard).join("") + '</div></section>' +
       '<section class="section section-paper"><div class="section-heading"><div><span class="eyebrow">A little more for your journey</span><h2>Offers made for a memorable stay</h2></div><a class="text-link" href="' + url("offers.html") + '">View all offers</a></div><div class="offer-grid">' + data.offers.slice(0, 3).map(offerCard).join("") + '</div></section>' +
       '<section class="membership"><div class="membership-art" style="background-image:url(\'' + esc(hotelBySlug("udaivilas").image) + '\')"></div><div class="membership-copy"><span class="eyebrow">Oberoi One</span><h2>A more personal way to stay</h2><p>Join our demo guest recognition programme to explore member-only experiences and see how a known guest can shape the welcome they receive.</p><a class="btn" href="' + url(profile() ? "account.html?mode=login" : "account.html?mode=join") + '">' + (profile() ? "View your demo profile" : "Join Oberoi One") + '</a></div></section>' +
-      '<section class="section"><div class="newsletter"><div><span class="eyebrow">Stay in the know</span><h2>Notes from the journey</h2><p>Sign up for occasional inspiration and updates from our destinations.</p></div><form class="newsletter-form" id="newsletter-form"><label class="sr-only" for="newsletter-email">Email address</label><input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="Your email address" required><button class="btn" type="submit">Subscribe</button></form></div></section>';
+      '<section class="section"><div class="newsletter"><div><span class="eyebrow">Stay in the know</span><h2>Notes from the journey</h2><p>Sign up for occasional inspiration and updates from our destinations. This demo saves your email on its server; use a test address.</p></div><form class="newsletter-form" id="newsletter-form"><label class="sr-only" for="newsletter-email">Email address</label><input id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="Your email address" required><button class="btn" type="submit">Subscribe</button></form></div></section>';
 
     const lastViewedType = hasPersonalizationConsent()
       ? (profile() && profile().lastViewedType) || preferences().lastViewedType
@@ -261,11 +273,11 @@
       '<section class="form-layout"><aside class="form-aside"><span class="eyebrow">Oberoi One · Demo</span><h1>' + (joining ? "Make every stay feel more personal" : (currentProfile ? "Welcome back" : "Welcome to Oberoi One")) + '</h1><p>This is a local training experience. Join with a test email to create a demo identity, or log back in using the same email. No password or real account is required.</p><div class="demo-tag">Training account only</div></aside>' +
       '<div class="form-panel"><div class="form-tabs"><a class="' + (!joining ? "active" : "") + '" href="account.html?mode=login">Log in</a><a class="' + (joining ? "active" : "") + '" href="account.html?mode=join">Join now</a></div>' +
         (currentProfile ? '<div class="notice">Signed in as <strong>' + esc(currentProfile.email) + '</strong> · Demo ID ' + esc(currentProfile.id) + '</div><button class="btn btn-dark" type="button" data-action="logout">Log out of demo profile</button>' : '') +
-        '<h2>' + (joining ? "Create your demo profile" : "Log in to your demo profile") + '</h2><p>' + (joining ? "Your demo profile unlocks the member-only offer slot and personalized homepage." : "Use the email address you entered when joining this browser demo.") + '</p>' +
+        '<h2>' + (joining ? "Create your demo profile" : "Log in to your demo profile") + '</h2><p>' + (joining ? "Your demo profile unlocks the member-only offer slot and personalized homepage." : "Use the email address you entered when joining the demo.") + '</p>' +
         '<form class="form-stack" id="account-form" data-mode="' + (joining ? "join" : "login") + '">' +
           (joining ? '<div class="field"><label for="account-name">First name</label><input class="text-input" id="account-name" name="firstName" autocomplete="given-name" required></div>' : '') +
           '<div class="field"><label for="account-email">Email address</label><input class="text-input" id="account-email" name="email" type="email" autocomplete="email" required></div>' +
-          '<button class="btn" type="submit">' + (joining ? "Join Oberoi One" : "Log in") + '</button><p class="form-note">Only a demo user ID and email are saved in this browser. Never enter a real password or sensitive information.</p>' +
+          '<button class="btn" type="submit">' + (joining ? "Join Oberoi One" : "Log in") + '</button><p class="form-note">This demo stores your name and email on its server without a password. Use test details only; never submit sensitive information.</p>' +
         '</form></div></section>';
     track("account_view", { mode: joining ? "join" : "login", signedIn: Boolean(currentProfile) });
   }
@@ -320,13 +332,13 @@
     const state = booking();
     const hotel = hotelBySlug(state.hotel);
     if (!state.room) {
-      content.innerHTML = '<section class="reservation-box"><div class="empty-state"><h1 class="page-heading">Select a room to continue</h1><p>Your reservation details are saved only in this browser.</p><a class="btn" href="' + url("res/search.html") + '">Start a search</a></div></section>';
+      content.innerHTML = '<section class="reservation-box"><div class="empty-state"><h1 class="page-heading">Select a room to continue</h1><p>Your search and room selection are saved in this browser until you submit the demo booking.</p><a class="btn" href="' + url("res/search.html") + '">Start a search</a></div></section>';
       return;
     }
     content.innerHTML =
       '<section class="page-intro text-center"><span class="eyebrow">Oberoi reservations · Training flow</span><h1 class="page-heading">Guest details</h1><p>Enter test details to complete the simulated reservation.</p></section>' +
       '<section class="reservation-box"><div class="progress-steps"><span class="progress-step">Search</span><span class="progress-step">Room &amp; rate</span><span class="progress-step active">Guest details</span><span class="progress-step">Confirmation</span></div>' +
-      '<div class="notice">No payment is collected. Do not enter real personal or payment information.</div>' +
+      '<div class="notice">No payment is collected. Your name, email, and booking details are saved to the demo server. Use test details only; do not enter real personal or payment information.</div>' +
       '<div class="summary-row"><span>' + esc(hotel.name) + ' · ' + esc(state.room.name) + '</span><span>₹' + Number(state.room.total).toLocaleString("en-IN") + '</span></div>' +
       '<form class="form-stack guest-form" id="guest-form"><div class="form-row"><div class="field"><label for="guest-name">Guest name</label><input class="text-input" id="guest-name" name="guestName" autocomplete="name" required></div><div class="field"><label for="guest-email">Email address</label><input class="text-input" id="guest-email" name="guestEmail" type="email" autocomplete="email" value="' + esc(profile() ? profile().email : "") + '" required></div></div><label class="field">Special request <span class="form-note">(optional)</span><input class="text-input" name="request" maxlength="160" placeholder="Add a note for this demo"></label><button class="btn" type="submit">Confirm demo booking</button></form></section>';
   }
@@ -375,66 +387,73 @@
     window.location.href = url("res/rooms.html");
   }
 
-  function handleAccountSubmit(form) {
+  async function handleAccountSubmit(form) {
     const formData = new FormData(form);
     const email = String(formData.get("email") || "").trim().toLowerCase();
     if (form.dataset.mode === "join") {
       const firstName = String(formData.get("firstName") || "").trim();
-      const id = "demo-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      write(profileKey, {
-        id: id,
+      const result = await apiRequest("profiles", { firstName: firstName, email: email });
+      write(profileKey, Object.assign({}, result.profile, {
         anonymousId: hasPersonalizationConsent() ? visitorId() : null,
-        email: email,
-        firstName: firstName,
-        member: true,
-        lastViewedType: hasPersonalizationConsent() ? preferences().lastViewedType || null : null,
-        createdAt: new Date().toISOString()
-      });
+        lastViewedType: hasPersonalizationConsent() ? preferences().lastViewedType || null : null
+      }));
       track("identity_join", { method: "demo_form" });
       track("identity_login", { method: "demo_join" });
-      toast("Demo profile created. Member experience is now active.");
+      toast("Demo profile saved. Member experience is now active.");
       window.setTimeout(function () { window.location.href = url("index.html"); }, 450);
       return;
     }
+    const result = await apiRequest("profiles/login", { email: email });
     const currentProfile = profile();
-    if (!currentProfile || currentProfile.email.toLowerCase() !== email) {
-      toast("No matching demo profile in this browser. Join first, then log in with the same email.");
-      track("identity_login_failed", { method: "demo_email" });
-      return;
-    }
+    write(profileKey, Object.assign({}, result.profile, {
+      anonymousId: currentProfile ? currentProfile.anonymousId : null,
+      lastViewedType: currentProfile ? currentProfile.lastViewedType : null
+    }));
     track("identity_login", { method: "demo_email" });
     toast("Welcome back to your demo profile.");
     window.setTimeout(function () { window.location.href = url("index.html"); }, 450);
   }
 
-  function handleNewsletter(form) {
+  async function handleNewsletter(form) {
     const email = String(new FormData(form).get("email") || "").trim().toLowerCase();
-    const subscribers = read(subscribersKey, []);
-    if (subscribers.indexOf(email) === -1) subscribers.push(email);
-    write(subscribersKey, subscribers);
+    await apiRequest("newsletter", { email: email });
     track("newsletter_submit", { formName: "homepage_newsletter" });
     form.reset();
-    toast("Thank you. Your demo signup was saved in this browser.");
+    toast("Thank you. Your demo signup was saved.");
   }
 
-  function handleGuestSubmit(form) {
+  async function handleGuestSubmit(form) {
     const formData = new FormData(form);
     const state = booking();
     if (!state.room) {
       toast("Select a room before confirming.");
       return;
     }
-    state.guestName = String(formData.get("guestName") || "").trim();
-    state.guestEmail = String(formData.get("guestEmail") || "").trim().toLowerCase();
-    state.request = String(formData.get("request") || "").trim();
-    state.confirmation = "D" + Date.now().toString().slice(-8);
+    const guestName = String(formData.get("guestName") || "").trim();
+    const guestEmail = String(formData.get("guestEmail") || "").trim().toLowerCase();
+    const request = String(formData.get("request") || "").trim();
+    const result = await apiRequest("bookings", {
+      hotel: state.hotel,
+      roomName: state.room.name,
+      checkIn: state.checkIn,
+      checkOut: state.checkOut,
+      guests: state.guests || "2",
+      total: state.room.total,
+      guestName: guestName,
+      guestEmail: guestEmail,
+      request: request
+    });
+    state.guestName = guestName;
+    state.guestEmail = guestEmail;
+    state.request = request;
+    state.confirmation = result.confirmation;
     state.isConfirmed = true;
     write(bookingKey, state);
     track("booking_confirmation", { hotel: state.hotel, room: state.room.name, member: Boolean(profile() && profile().member) });
     window.location.href = url("res/confirmation.html");
   }
 
-  function refreshDebugData() {
+  async function refreshDebugData() {
     const pre = document.getElementById("debug-content");
     if (!pre) return;
     const sample = {
@@ -443,9 +462,14 @@
       visitorId: localStorage.getItem(visitorKey),
       preferences: preferences(),
       booking: booking(),
-      newsletterSignups: read(subscribersKey, []),
       recentEvents: read(eventsKey, []).slice(-40)
     };
+    try {
+      sample.serverData = await apiRequest("summary");
+    } catch (error) {
+      console.error("Could not fetch demo data summary:", error);
+      sample.serverDataError = error.message;
+    }
     pre.textContent = JSON.stringify(sample, null, 2);
   }
 
@@ -524,7 +548,7 @@
       refreshDebugData();
       toast("Tracking events cleared.");
     } else if (action === "reset-demo") {
-      if (!window.confirm("Clear the demo profile, booking, newsletter signups and tracking events from this browser?")) return;
+      if (!window.confirm("Clear the local demo profile, booking and tracking data from this browser? Server submissions remain in the JSON file.")) return;
       [profileKey, bookingKey, eventsKey, subscribersKey, visitorKey, preferencesKey].forEach(function (key) {
         localStorage.removeItem(key);
       });
@@ -541,14 +565,19 @@
       if (form.reportValidity()) handleBookingSubmit(form);
     } else if (form.id === "account-form") {
       event.preventDefault();
-      if (form.reportValidity()) handleAccountSubmit(form);
+      if (form.reportValidity()) handleAccountSubmit(form).catch(handleFormError);
     } else if (form.id === "newsletter-form") {
       event.preventDefault();
-      if (form.reportValidity()) handleNewsletter(form);
+      if (form.reportValidity()) handleNewsletter(form).catch(handleFormError);
     } else if (form.id === "guest-form") {
       event.preventDefault();
-      if (form.reportValidity()) handleGuestSubmit(form);
+      if (form.reportValidity()) handleGuestSubmit(form).catch(handleFormError);
     }
+  }
+
+  function handleFormError(error) {
+    console.error("Form submission failed:", error);
+    toast(error.message || "The form could not be saved. Please try again.");
   }
 
   function renderCookieConsent(force) {

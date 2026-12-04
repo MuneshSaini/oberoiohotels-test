@@ -1,0 +1,16 @@
+{
+  "name": "oberoi-personalization-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Training demo with an Express API and JSON-file form storage",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
